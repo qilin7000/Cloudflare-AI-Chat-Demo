@@ -1,0 +1,53 @@
+/**
+ * Wrangler configuration for the Hotpot Chat application.
+ * This Worker uses:
+ * - Durable Objects for per-session conversational state
+ * - Workers AI for LLM inference
+ * - A single entrypoint (src/index.js)
+ *
+ * Docs:
+ * https://developers.cloudflare.com/workers/wrangler/configuration/
+ */
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+
+  // Name of your deployed Worker
+  "name": "cloudflare-ai-chat",
+
+  // Entrypoint for the Worker runtime
+  "main": "src/index.js",
+
+  // Ensures API compatibility with the Workers runtime on this date
+  "compatibility_date": "2025-11-15",
+
+  // Enable Workers Observability dashboard (logs/traces)
+  "observability": {
+    "enabled": true
+  },
+
+  // Durable Object binding for chat session state
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "CHAT_ROOM",
+        "class_name": "ChatRoom"
+      }
+    ]
+  },
+
+  // Mandatory Durable Object migration configuration
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_classes": ["ChatRoom"]
+    }
+  ],
+
+  // Workers AI binding for model inference (env.AI.run)
+  "ai": {
+    "binding": "AI",
+    "remote": true
+  }
+}
+
+
